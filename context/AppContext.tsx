@@ -7,11 +7,11 @@ const defaultContext: AppContextType = {
     theme: "light",
     isLoggedIn: false, 
     userName: "Guest",
-    selectedCategory: "beauty",
+    selectedDepartment: "support",
     toggleTheme: () => {},
     login: () => {},
     logout: () => {},
-    setSelectedCategory: () => {},
+    setSelectedDepartment: () => {},
 };
 
 export const AppContext = createContext<AppContextType>(defaultContext);
@@ -20,7 +20,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const [ theme, setTheme ] = useState<'light' | 'dark'>(defaultContext.theme);
     const [ isLoggedIn, setIsLoggedIn ] = useState<boolean>(defaultContext.isLoggedIn);
     const [ userName, setUserName ] = useState<string | null>(defaultContext.userName);
-    const [ selectedCategory, setSelectedCategory ] = useState<string | null>(defaultContext.selectedCategory);
+    const [ selectedDepartment, setSelectedDepartment ] = useState<string | null>(defaultContext.selectedDepartment);
 
     const toggleTheme = () => {
         setTheme(currentTheme => (currentTheme === 'light' ? 'dark' : 'light'));
@@ -41,11 +41,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
         theme,
         isLoggedIn,
         userName,
-        selectedCategory,
+        selectedDepartment,
         toggleTheme,
         login,
         logout,
-        setSelectedCategory,
+        setSelectedDepartment,
     };
 
     const algorithm = theme === 'dark' 
@@ -74,7 +74,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
                 activeBarBorderWidth: 0
             },
             Card: {
-                colorBgContainer: ""
+                colorBgContainer: theme === "light" ? "white" : "#37363e"  
             },
             Button: {
                 defaultColor: theme === "light" ? "#705b5a" : "#f9f8f6"

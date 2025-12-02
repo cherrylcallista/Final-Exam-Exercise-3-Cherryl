@@ -8,11 +8,11 @@ function HeaderComponent() {
     function heading() {
         if ( path === "/dashboard" ) {
             return "Dashboard"
-        } else if ( path.includes("books") ) {
+        } else if ( path.includes("employees") ) {
             if ( path.split("/")[2] ) {
-                return `Book Details - ID ${ path.split("/")[2] }`
+                return `Employee Details - ID ${ path.split("/")[2] }`
             } else {
-                return "Books"
+                return "Employees"
             }
         }
     }

@@ -1,12 +1,13 @@
-import { CategoryType, ProductType } from "./types";
+import { EmployeeType } from "./types";
 
-const CATEGORIES_API_URL = "https://dummyjson.com/products/categories"; 
-const ALL_PRODUCTS_URL = 'https://dummyjson.com/products';
-const SINGLE_PRODUCTS_URL = (id: string | number): string => `${ALL_PRODUCTS_URL}/${id}`;
+const DEPARTMENTS_API_URL = "https://dummyjson.com/c/3f1f-7c99-4492-805d"; 
+                            // Custom API for departments
+const ALL_USERS_URL = 'https://dummyjson.com/users';
+const SINGLE_USERS_URL = (id: string | number): string => `${ALL_USERS_URL}/${id}`;
 
-async function fetchCategories(): Promise<CategoryType[]> {
+async function fetchDepartments() {
     try {
-        const result = await fetch(CATEGORIES_API_URL);
+        const result = await fetch(DEPARTMENTS_API_URL);
 
         if (!result.ok) {
             console.error(`Failed to fetch categories: ${result.status} ${result.statusText}`);
@@ -14,16 +15,16 @@ async function fetchCategories(): Promise<CategoryType[]> {
         }
 
         const data = await result.json();
-        return data || [];
+        return data.departments || [];
     } catch (error) {
         console.error("Error fetching categories data:", error);
         return [];
     }
 }
 
-async function fetchProducts() {
+async function fetchUSers() {
     try {
-        const res = await fetch(ALL_PRODUCTS_URL, { 
+        const res = await fetch(ALL_USERS_URL, { 
             cache: 'no-store' 
         });
 
@@ -40,8 +41,8 @@ async function fetchProducts() {
     }
 }
 
-async function fetchProductById(id: string | number): Promise<ProductType | null> {
-    const url = SINGLE_PRODUCTS_URL(id);
+async function fetchUserById(id: string | number): Promise<EmployeeType | null> {
+    const url = SINGLE_USERS_URL(id);
     
     try {
         const res = await fetch(url);
@@ -66,4 +67,4 @@ async function fetchProductById(id: string | number): Promise<ProductType | null
 }
 
 
-export { fetchCategories, fetchProducts, fetchProductById }
+export { fetchDepartments, fetchUSers, fetchUserById }

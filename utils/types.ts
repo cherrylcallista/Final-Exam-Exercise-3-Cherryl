@@ -1,44 +1,52 @@
 import { Dispatch, SetStateAction } from "react"
 
-type ProductType = {
+type EmployeeType = {
     id: number,
-    title: string,
-    brand: string,
-    category: string,
-    thumbnail: string,
-    description: string,
-    price: number,
-    discountPercentage: number,
-    rating: number,
-    stock: number
-}
-
-type CategoryType = {
-    slug: string,
-    name: string,
-    url: string
+    firstName: string,
+    lastName: string,
+    email: string,
+    company: {
+        name: string,
+        department: string,
+    },
+    eyeColor: string,
+    phone: string,
+    age: number,
+    address: {
+        address: string,
+        postalCode: number,
+        city: string
+    }
 }
 
 type AppContextType = {
     theme: "light" | "dark",
     isLoggedIn: boolean, 
     userName: string | null,
-    selectedCategory: string | null,
+    selectedDepartment: string | null,
     toggleTheme: () => void,
     login: (user: string) => void,
     logout: () => void,
-    setSelectedCategory: Dispatch<SetStateAction<string | null>>,
+    setSelectedDepartment: Dispatch<SetStateAction<string | null>>,
 }
 
 type EditFormValues = {
-  title: string;
-  description: string;
-  price: number;
-  discountPercentage: number;
-  rating: number;
-  stock: number;
-  brand: string;
-  category: string;
+    firstName: string,
+    lastName: string,
+    email: string,
+    company: {
+        name: string,
+        department: string,
+    },
+    eyeColor: string,
+    phone: string,
+    age: number,
+    address: {
+        address: string,
+        postalCode: number,
+        city: string
+    },
+    companyDepartment: string
 }
 
-export type { ProductType, CategoryType, AppContextType, EditFormValues }
+export type { EmployeeType, AppContextType, EditFormValues }

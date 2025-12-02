@@ -1,18 +1,18 @@
 "use client"
 import { useApp } from '@/context/AppContext';
 import { capitalize } from '@/utils/function';
-import { CategoryType, ProductType } from '@/utils/types'
+import { EmployeeType } from '@/utils/types'
 import { Button, Input, InputRef, Space, Table, Tag, Typography } from 'antd'
 import { ColumnFilterItem, FilterConfirmProps, ColumnType , Key } from 'antd/es/table/interface';
 import { useEffect, useRef, useState } from 'react';
 import { SearchOutlined } from '@ant-design/icons';
 import Highlighter from 'react-highlight-words'; 
-import { fetchCategories } from '@/utils/services';
+import { fetchDepartments } from '@/utils/services';
 
-type DataIndex = keyof ProductType;
+type DataIndex = keyof EmployeeType;
 
-function BookTable({ products }: { products: ProductType[] }) {
-    const { selectedCategory } = useApp()
+function EmployeeTable({ employees }: { employees: EmployeeType[] }) {
+    const { selectedDepartment } = useApp()
     const [searchText, setSearchText] = useState('');
     const [searchedColumn, setSearchedColumn] = useState('');
     const [avaiableCategories, setAvaiableCategories] = useState<ColumnFilterItem[]>([]); 
@@ -33,7 +33,7 @@ function BookTable({ products }: { products: ProductType[] }) {
         setSearchText('');
     };
 
-    const getColumnSearchProps = (dataIndex: DataIndex): ColumnType<ProductType> => ({
+    const getColumnSearchProps = (dataIndex: DataIndex): ColumnType<EmployeeType> => ({
         filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters, close }) => (
             <div style={{ padding: 8 }} onKeyDown={(e) => e.stopPropagation()}>
                 <Input
@@ -55,8 +55,11 @@ function BookTable({ products }: { products: ProductType[] }) {
             <SearchOutlined style={{ color: filtered ? '#1677ff' : undefined }} />
         ),
         onFilter: (value, record) => {
-            const fullName = `${record.title}`.toLowerCase();
-            return fullName.includes((value as string).toLowerCase());
+            if (dataIndex === 'firstName' || dataIndex === 'lastName') { // Targeting Name column
+                const fullName = `${record.firstName} ${record.lastName}`.toLowerCase();
+                return fullName.includes((value as string).toLowerCase());
+            }
+            return String(record[dataIndex]).toLowerCase().includes((value as string).toLowerCase());
         },
         filterDropdownProps: {
             onOpenChange(open) {
@@ -66,62 +69,54 @@ function BookTable({ products }: { products: ProductType[] }) {
             },
         },
         render: (_, record) => {
-            const text = `${record.title}`;
+            const text = `${record.firstName} ${record.lastName}`;
             return (
-                searchedColumn === dataIndex ? (
+                searchedColumn === 'firstName' ? (
                     <Highlighter highlightStyle={{ backgroundColor: '#ffc069', padding: 0 }} searchWords={[searchText]} autoEscape textToHighlight={text} />
                 ) : (
-                    <p>{text}</p>
+                    <Typography.Text>{text}</Typography.Text>
                 )
             );
         },
     });
 
     useEffect(() => {
-    const fetchMajors = async () => {
-        try {
-            const categories: CategoryType[] = await fetchCategories(); 
-            
-            const filterOptions: ColumnFilterItem[] = categories.map((cat: CategoryType) => ({
-                text: cat.name, // What the user sees in the filter dropdown
-                value: cat.slug, // The actual value used in onFilter
-            }));
+        const fetchMajors = async () => {
+            try {
+                const departments: string[] = await fetchDepartments(); 
+                
+                const filterOptions: ColumnFilterItem[] = departments.map((cat: string) => ({
+                    text: capitalize(cat), 
+                    value: cat, 
+                }));
 
-            setAvaiableCategories(filterOptions);
-        } catch (error) {
-            console.error("Failed to fetch majors data:", error);
-        }
-    };
-    fetchMajors();
-}, []);
+                setAvaiableCategories(filterOptions);
+            } catch (error) {
+                console.error("Failed to fetch majors data:", error);
+            }
+        };
+        fetchMajors();
+    }, []); 
 
     const columns = [
         {
-            title: 'Title',
-            dataIndex: 'title',
-            width: "30%",
-            ...getColumnSearchProps('title' as DataIndex),
-            render: (_: ProductType, record: ProductType) => {
-                const text = `${record.title}`;
-                if (searchedColumn === 'title') {
-                   return getColumnSearchProps('title' as DataIndex).render?.(text, record, 0);
-                }
-                return <p>{text}</p>;
-            },
+            title: 'Name',
+            width: "20%",
+            dataIndex: 'firstName', 
+            ...getColumnSearchProps('firstName' as DataIndex)
         },
         {
-            title: 'Price',
-            dataIndex: 'price',
-            render: (price: number) => (
-                <Typography.Text>${ price }</Typography.Text>
+            title: 'Email',
+            dataIndex: 'email',
+            render: (email: string) => (
+                <Typography.Text>{ email }</Typography.Text>
             ),
-            width: "15%"
+            width: "25%"
         },
         {
-            title: 'Brand',
-            dataIndex: 'brand',
-            render: (brand: string) => {
-                if ( !brand ) return <Tag variant="outlined" color="red">N/A</Tag>
+            title: 'Company',
+            render: (_: string, record: EmployeeType) => {
+                if ( !record.company.name ) return <Tag variant="outlined" color="red">N/A</Tag>
 
                 function color() {
                     const presets = [
@@ -143,31 +138,35 @@ function BookTable({ products }: { products: ProductType[] }) {
                     return presets[randomIndex]
                 }
 
-                return <Tag variant="outlined" color={color()}>{ brand }</Tag> 
+                return <Tag variant="outlined" color={color()}>{ record.company.name }</Tag> 
             }
         },
         {
-            title: 'Category',
-            dataIndex: 'category',
+            title: 'Departments',
+            dataIndex: ['company', 'department'] as [ string, string ], 
             filters: avaiableCategories, 
-            ...(selectedCategory && { 
-                defaultFilteredValue: [selectedCategory] 
+            ...(selectedDepartment && { 
+                defaultFilteredValue: [selectedDepartment] 
             }),
-            onFilter: (value: boolean | Key, record: ProductType) => {
-                const filterValue = value as string; 
-                const currentCategory = record.category;
+            onFilter: (value: boolean | Key, record: EmployeeType) => {
+                const filterValue = (value as string).toLowerCase().trim(); 
+                const currentDepartment = record.company.department.toLowerCase().trim();
                 
-                return currentCategory === filterValue;
+                return currentDepartment === filterValue; 
             },
-            render: (category: string) => (
-                <Typography.Text>{ capitalize(category) }</Typography.Text>
-            )
+            render: (_: any, record: EmployeeType) => {
+                const department = record.company.department;
+                
+                return (
+                    <Typography.Text>{ capitalize(department) }</Typography.Text>
+                );
+            }
         },
         {
             title: "Actions",
-            render: (_: ProductType, product: ProductType) => (
+            render: (_: EmployeeType, product: EmployeeType) => (
                 <>
-                    <Button type="primary" href={`/books/${product.id}`}>View Details</Button>
+                    <Button type="primary" href={`/employees/${product.id}`}>View Details</Button>
                 </>
             ),
             width: "20%"
@@ -177,7 +176,7 @@ function BookTable({ products }: { products: ProductType[] }) {
     return (
         <>
             <Table 
-                dataSource={products} 
+                dataSource={employees} 
                 columns={columns} 
                 rowKey="id" 
                 pagination={{ pageSize: 5 }}
@@ -186,4 +185,4 @@ function BookTable({ products }: { products: ProductType[] }) {
     )
 }
 
-export default BookTable
+export default EmployeeTable

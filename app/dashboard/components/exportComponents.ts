@@ -1,5 +1,5 @@
-import CategoriesList from "./CategoriesList";
-import RandomBooks from "./RandomBooks";
-import TotalBooks from "./TotalBooks";
+import DepartmentList from "./DepartmentList";
+import RandomEmployee from "./RandomEmployee";
+import TotalEmployees from "./TotalEmployees";
 
-export { TotalBooks, RandomBooks, CategoriesList }
+export { TotalEmployees, RandomEmployee, DepartmentList }

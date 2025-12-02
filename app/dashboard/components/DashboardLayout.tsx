@@ -1,50 +1,54 @@
 "use client";
 import { useEffect, useState } from 'react';
-import { TotalBooks, RandomBooks, CategoriesList } from "./exportComponents";
-import { CategoryType, ProductType } from '@/utils/types';
+import { TotalEmployees, RandomEmployee, DepartmentList } from "./exportComponents";
+import { EmployeeType } from '@/utils/types';
 
 type DashboardLayoutType = {
-    categories: CategoryType[],
-    products: ProductType[]
+    departments: ""[],
+    employees: EmployeeType[]
 }
 
-function DashboardLayout({ categories, products }: DashboardLayoutType) {
-    const [ randomProduct, setRandomProduct ] = useState<ProductType>({
+function DashboardLayout({ departments, employees }: DashboardLayoutType) {
+    const [ randomEmployee, setRandomEmployee ] = useState<EmployeeType>({
         id: 0,
-        title: "",
-        brand: "",
-        category: "",
-        thumbnail: "",
-        description: "",
-        price: 0,
-        discountPercentage: 0,
-        rating: 0,
-        stock: 0
+        firstName: "",
+        lastName: "",
+        email: "",
+        company: {
+            name: "",
+            department: "",
+        },
+        eyeColor: "",
+        phone: "",
+        age: 0,
+        address: {
+            address: "",
+            postalCode: 0,
+            city: ""
+        }
     })
 
-    async function fetchRandomStudent() {
-        const totalRes = await fetch('https://dummyjson.com/products?limit=0');
+    async function fetchRandomEmployee() {
+        const totalRes = await fetch('https://dummyjson.com/users?limit=0');
         const totalData = await totalRes.json();
         const total = totalData.total;
 
         const randomId = Math.floor(Math.random() * total) + 1;
-        const result = await fetch(`https://dummyjson.com/products/${randomId}`);
-        const product = await result.json();
+        const result = await fetch(`https://dummyjson.com/users/${randomId}`);
+        const employee = await result.json();
         
-        setRandomProduct(product)
+        setRandomEmployee(employee)
     }
 
     useEffect(() => {
-        fetchRandomStudent()
+        fetchRandomEmployee()
     }, [])
         
-
-    console.log(products.length)
     return (
         <div className="grid grid-cols-3 gap-8">
-            <TotalBooks totalBooks={products.length} />
-            <RandomBooks book={randomProduct} />
-            <CategoriesList categories={categories} />
+            <TotalEmployees totalBooks={employees.length} />
+            <RandomEmployee employee={randomEmployee} />
+            <DepartmentList departments={departments} />
         </div>
     )
 }

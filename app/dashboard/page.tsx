@@ -1,15 +1,15 @@
 import DashboardLayout from "./components/DashboardLayout"
-import { fetchCategories, fetchProducts } from "@/utils/services";
+import { fetchDepartments, fetchUSers } from "@/utils/services";
  
 async function page() {
-    const categories = await fetchCategories();
-    const products = await fetchProducts();
+    const departments = await fetchDepartments();
+    const employees = await fetchUSers();
 
     return (
         <>
             <DashboardLayout 
-                categories={categories}
-                products={products.products}
+                departments={departments}
+                employees={employees.users}
             />
         </>
     )

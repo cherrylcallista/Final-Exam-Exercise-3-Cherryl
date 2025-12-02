@@ -14,8 +14,8 @@ function SiderComponent() {
             label: 'Dashboard',
         },
         {
-            key: '/books',
-            label: 'Books',
+            key: '/employees',
+            label: 'Employees',
         },
     ];
 

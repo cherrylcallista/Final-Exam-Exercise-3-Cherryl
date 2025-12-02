@@ -1,9 +1,9 @@
 import { Card, Spin, Typography } from 'antd'
 
-function TotalBooks({ totalBooks }: { totalBooks: number }) {
+function TotalEmployees({ totalBooks }: { totalBooks: number }) {
     return (
         <>
-            <Card title="Total Books" variant='outlined'>
+            <Card title="Total Employees" variant='outlined'>
                 {totalBooks ? (
                     <div>
                         <Typography.Text><span className="font-bold text-blue-600 text-2xl">{ totalBooks }</span></Typography.Text>
@@ -16,4 +16,4 @@ function TotalBooks({ totalBooks }: { totalBooks: number }) {
     )
 }
 
-export default TotalBooks
+export default TotalEmployees
